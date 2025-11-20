@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do List App</title>
+
+    <!-- ================ CSS ================ -->
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+        }
+        .container {
+            width: 400px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 8px #ccc;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #aaa;
+        }
+        button {
+            padding: 10px 15px;
+            border: none;
+            background: #3498db;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        ul li {
+            list-style: none;
+            background: #eaeaea;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .left-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+        .edit, .delete {
+            margin-left: 8px;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        .delete {
+            background: red;
+        }
+        .delete:hover {
+            background: darkred;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>To-Do List</h1>
+
+        <div class="input-area">
+            <input type="text" id="todoInput" placeholder="Enter task...">
+            <button id="addBtn">Add</button>
+        </div>
+
+        <ul id="todoList"></ul>
+    </div>
+
+    <!-- ================ JavaScript / DOM Logic ================ -->
+    <script>
+        let todoInput = document.getElementById('todoInput');
+        let addBtn = document.getElementById('addBtn');
+        let todoList = document.getElementById('todoList');
+
+        let todos = JSON.parse(localStorage.getItem('todos')) || [];
+
+        render();
+
+        addBtn.addEventListener("click", addTodo);
+
+        todoInput.addEventListener("keypress", function(e) {
+            if (e.key === "Enter") addTodo();
+        });
+
+        function addTodo() {
+            let text = todoInput.value.trim();
+            if (text === "") return;
+
+            todos.push({ text, completed: false });
+            save();
+            render();
+
+            todoInput.value = "";
+        }
+
+        function render() {
+            todoList.innerHTML = "";
+
+            todos.forEach((item, index) => {
+                let li = document.createElement("li");
+
+                let leftDiv = document.createElement("div");
+                leftDiv.className = "left-area";
+
+                // Delete Button (LEFT SIDE)
+                let delBtn = document.createElement("button");
+                delBtn.textContent = "X";
+                delBtn.className = "delete";
+                delBtn.onclick = () => deleteItem(index);
+
+                // Task Text
+                let span = document.createElement("span");
+                span.textContent = item.text;
+                span.className = item.completed ? "completed" : "";
+                span.addEventListener("click", () => toggleComplete(index));
+
+                // Left side me dono add karein
+                leftDiv.appendChild(delBtn);
+                leftDiv.appendChild(span);
+
+                // Edit Button (RIGHT SIDE)
+                let editBtn = document.createElement("button");
+                editBtn.textContent = "Edit";
+                editBtn.className = "edit";
+                editBtn.onclick = () => editItem(index);
+
+                li.appendChild(leftDiv);
+                li.appendChild(editBtn);
+
+                todoList.appendChild(li);
+            });
+        }
+
+        function toggleComplete(index) {
+            todos[index].completed = !todos[index].completed;
+            save();
+            render();
+        }
+
+        function editItem(index) {
+            let newText = prompt("Edit task:", todos[index].text);
+            if (newText !== null) {
+                todos[index].text = newText.trim();
+                save();
+                render();
+            }
+        }
+
+        function deleteItem(index) {
+            todos.splice(index, 1);
+            save();
+            render();
+        }
+
+        function save() {
+            localStorage.setItem("todos", JSON.stringify(todos));
+        }
+    </script>
+
+</body>
+</html>
